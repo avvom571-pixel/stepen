@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заучивалка — Степени, Квадраты, Факториалы</title>
+<style>
+  :root {
+    --primary: #667eea;
+    --primary-dark: #5a67d8;
+    --accent: #e53e3e;
+    --success: #48bb78;
+    --warning: #ed8936;
+    --bg: #f7fafc;
+    --card: #ffffff;
+    --text: #2d3748;
+    --text-light: #718096;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 700px; margin: 0 auto; }
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+    color: white;
+    padding: 32px 20px;
+    border-radius: 16px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 2rem; margin-bottom: 6px; }
+  .header p { opacity: 0.9; font-size: 0.95rem; }
+
+  /* Mode buttons */
+  .mode-bar {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .mode-btn {
+    padding: 10px 24px;
+    border-radius: 24px;
+    border: 2px solid var(--primary);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn.active {
+    background: var(--primary);
+    color: white;
+  }
+  .mode-btn:not(.active) {
+    background: white;
+    color: var(--primary);
+  }
+
+  /* Table buttons */
+  .table-bar {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tbl-btn {
+    padding: 8px 18px;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tbl-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+  .tbl-btn:not(.active) {
+    background: white;
+    color: var(--accent);
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .question {
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .hint {
+    color: var(--text-light);
+    font-size: 1rem;
+    margin-bottom: 20px;
+    min-height: 24px;
+  }
+  .show-btn {
+    padding: 12px 32px;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .show-btn:hover { background: #38a169; }
+  .answer-box {
+    display: none;
+    margin-top: 16px;
+  }
+  .answer-box.show { display: block; }
+  .answer-val {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--success);
+  }
+  .answer-buttons {
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .btn-know {
+    padding: 10px 24px;
+    background: #c6f6d5;
+    color: #22543d;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+  .btn-study {
+    padding: 10px 24px;
+    background: #fed7d7;
+    color: #742a2a;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+  }
+
+  /* Test input */
+  .test-input {
+    width: 180px;
+    padding: 14px 16px;
+    font-size: 1.4rem;
+    text-align: center;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .test-input:focus { border-color: var(--primary); }
+  .check-btn {
+    margin-top: 16px;
+    padding: 12px 36px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+  .check-btn:hover { background: var(--primary-dark); }
+  .result-msg {
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    min-height: 28px;
+  }
+
+  /* Stats */
+  .stats-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 8px;
+    margin-bottom: 24px;
+  }
+  .stat-item {
+    font-size: 0.9rem;
+    color: var(--text-light);
+  }
+  .stat-item span { font-weight: 700; }
+
+  /* Full table */
+  .table-section { margin-top: 28px; }
+  .table-section h3 {
+    color: var(--primary);
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    padding-left: 4px;
+  }
+  .table-wrap {
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  th {
+    background: var(--primary);
+    color: white;
+    padding: 10px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+  }
+  td {
+    padding: 8px 10px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  tr:nth-child(even) { background: #f8f9ff; }
+  td.expr { font-weight: 600; }
+  td.val { font-family: 'Courier New', monospace; font-size: 1rem; }
+
+  /* Hide/show panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  @media (max-width: 500px) {
+    .question { font-size: 1.8rem; }
+    .answer-val { font-size: 2.2rem; }
+    .header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>🧠 Заучивалка</h1>
+    <p>Степени | Квадраты | Факториалы</p>
+  </div>
+
+  <!-- Mode selector -->
+  <div class="mode-bar">
+    <button class="mode-btn active" onclick="setMode('learn')" id="btn-learn">📖 Учить</button>
+    <button class="mode-btn" onclick="setMode('test')" id="btn-test">🎯 Проверка</button>
+  </div>
+
+  <!-- Table selector -->
+  <div class="table-bar">
+    <button class="tbl-btn active" onclick="setTable('powers')" id="btn-powers">⚡ Степени</button>
+    <button class="tbl-btn" onclick="setTable('squares')" id="btn-squares">🔲 Квадраты</button>
+    <button class="tbl-btn" onclick="setTable('factorial')" id="btn-factorial">🔢 Факториалы</button>
+  </div>
+
+  <!-- LEARN PANEL -->
+  <div class="panel active" id="panel-learn">
+    <div class="card">
+      <div class="question" id="learn-q">2<sup>3</sup> = ?</div>
+      <div class="hint" id="learn-hint">2 × 2 × 2</div>
+      <button class="show-btn" id="learn-show" onclick="showAnswer()">Показать ответ</button>
+      <div class="answer-box" id="learn-ansbox">
+        <div class="answer-val" id="learn-ans">8</div>
+        <div class="answer-buttons">
+          <button class="btn-know" onclick="markCard('easy')">✓ Знаю</button>
+          <button class="btn-study" onclick="markCard('hard')">✗ Ещё учу</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item">Прогресс: <span id="learn-progress">1 / 90</span></div>
+      <div class="stat-item">Знаю: <span style="color:var(--success)" id="learn-easy">0</span> | Учу: <span style="color:var(--accent)" id="learn-hard">0</span></div>
+    </div>
+  </div>
+
+  <!-- TEST PANEL -->
+  <div class="panel" id="panel-test">
+    <div class="card">
+      <div class="question" id="test-q">7<sup>2</sup> = ?</div>
+      <input type="number" class="test-input" id="test-input" placeholder="Ответ" onkeydown="if(event.key==='Enter')checkTest()">
+      <br>
+      <button class="check-btn" onclick="checkTest()">Проверить</button>
+      <div class="result-msg" id="test-result"></div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item">Вопрос <span id="test-num">1</span> / <span id="test-total">90</span></div>
+      <div class="stat-item"><span style="color:var(--success)">✓ <span id="test-correct">0</span></span> | <span style="color:var(--accent)">✗ <span id="test-wrong">0</span></span></div>
+    </div>
+  </div>
+
+  <!-- FULL TABLE -->
+  <div class="table-section">
+    <h3>📋 Полная таблица для справки</h3>
+    <div class="table-wrap">
+      <table id="full-table">
+        <thead><tr><th>#</th><th>Выражение</th><th>Ответ</th></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== DATA =====================
+
+// Powers: n^p for n=1..10, p=2..10
+const powersData = [];
+for(let n=1; n<=10; n++) {
+  for(let p=2; p<=10; p++) {
+    let val = 1;
+    for(let i=0; i<p; i++) val *= n;
+    let hint = Array(p).fill(n).join(' × ');
+    powersData.push({
+      q: n + '<sup>' + p + '</sup> = ?',
+      a: val,
+      hint: hint,
+      text: n + '^' + p
+    });
+  }
+}
+
+// Squares: n^2 for n=1..35
+const squaresData = [];
+for(let n=1; n<=35; n++) {
+  squaresData.push({
+    q: n + '<sup>2</sup> = ?',
+    a: n*n,
+    hint: n + ' × ' + n,
+    text: n + '²'
+  });
+}
+
+// Factorials: 0! to 12!
+const factorials = [1,1,2,6,24,120,720,5040,40320,362880,3628800,39916800,479001600];
+const factorialData = [];
+for(let n=0; n<=12; n++) {
+  let hint = '';
+  if(n === 0) hint = '0! = 1 (по определению)';
+  else if(n <= 5) hint = Array.from({length:n},(_,i)=>i+1).join(' × ');
+  else hint = '1 × 2 × ... × ' + n;
+  factorialData.push({
+    q: n + '! = ?',
+    a: factorials[n],
+    hint: hint,
+    text: n + '!'
+  });
+}
+
+// ===================== STATE =====================
+let currentTable = 'powers';
+let currentMode = 'learn';
+let learnOrder = [];
+let learnPos = 0;
+let learnEasy = new Set();
+let learnHard = new Set();
+let testOrder = [];
+let testPos = 0;
+let testCorrect = 0;
+let testWrong = 0;
+
+function getData() {
+  if(currentTable === 'powers') return powersData;
+  if(currentTable === 'squares') return squaresData;
+  return factorialData;
+}
+
+// ===================== MODE SWITCH =====================
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + mode).classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + mode).classList.add('active');
+  if(mode === 'test') initTest();
+  else initLearn();
+}
+
+// ===================== TABLE SWITCH =====================
+function setTable(tbl) {
+  currentTable = tbl;
+  document.querySelectorAll('.tbl-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + tbl).classList.add('active');
+  renderTable();
+  if(currentMode === 'learn') initLearn();
+  else initTest();
+}
+
+// ===================== LEARN MODE =====================
+function initLearn() {
+  let data = getData();
+  learnEasy = new Set();
+  learnHard = new Set();
+  learnOrder = data.map((_,i) => i);
+  // Shuffle
+  for(let i=learnOrder.length-1; i>0; i--) {
+    let j = Math.floor(Math.random()*(i+1));
+    [learnOrder[i], learnOrder[j]] = [learnOrder[j], learnOrder[i]];
+  }
+  learnPos = 0;
+  showLearnCard();
+}
+
+function showLearnCard() {
+  let data = getData();
+  // Priority: hard items first, then unseen, then easy
+  let hardIdx = learnOrder.findIndex(i => learnHard.has(i) && !learnEasy.has(i));
+  let unseenIdx = learnOrder.findIndex(i => !learnHard.has(i) && !learnEasy.has(i));
+  if(hardIdx !== -1) learnPos = hardIdx;
+  else if(unseenIdx !== -1) learnPos = unseenIdx;
+  else {
+    // All done or all easy
+    let remaining = learnOrder.filter(i => !learnEasy.has(i));
+    if(remaining.length === 0) {
+      document.getElementById('learn-q').innerHTML = '🎉 Всё выучено!';
+      document.getElementById('learn-hint').textContent = 'Молодец! Переключись в режим проверки.';
+      document.getElementById('learn-show').style.display = 'none';
+      document.getElementById('learn-ansbox').classList.remove('show');
+      updateLearnStats();
+      return;
+    }
+    learnPos = learnOrder.indexOf(remaining[0]);
+  }
+
+  let item = data[learnOrder[learnPos]];
+  document.getElementById('learn-q').innerHTML = item.q;
+  document.getElementById('learn-hint').textContent = item.hint;
+  document.getElementById('learn-show').style.display = 'inline-block';
+  document.getElementById('learn-ansbox').classList.remove('show');
+  document.getElementById('learn-ans').textContent = item.a.toLocaleString('ru-RU');
+  updateLearnStats();
+}
+
+function showAnswer() {
+  document.getElementById('learn-show').style.display = 'none';
+  document.getElementById('learn-ansbox').classList.add('show');
+}
+
+function markCard(diff) {
+  let idx = learnOrder[learnPos];
+  if(diff === 'easy') {
+    learnEasy.add(idx);
+    learnHard.delete(idx);
+  } else {
+    learnHard.add(idx);
+    learnEasy.delete(idx);
+  }
+  showLearnCard();
+}
+
+function updateLearnStats() {
+  let data = getData();
+  let total = data.length;
+  let done = learnEasy.size + learnHard.size;
+  document.getElementById('learn-progress').textContent = Math.min(done+1, total) + ' / ' + total;
+  document.getElementById('learn-easy').textContent = learnEasy.size;
+  document.getElementById('learn-hard').textContent = learnHard.size;
+}
+
+// ===================== TEST MODE =====================
+function initTest() {
+  let data = getData();
+  testOrder = data.map((_,i) => i);
+  // Shuffle
+  for(let i=testOrder.length-1; i>0; i--) {
+    let j = Math.floor(Math.random()*(i+1));
+    [testOrder[i], testOrder[j]] = [testOrder[j], testOrder[i]];
+  }
+  testPos = 0;
+  testCorrect = 0;
+  testWrong = 0;
+  showTestQuestion();
+}
+
+function showTestQuestion() {
+  let data = getData();
+  document.getElementById('test-total').textContent = data.length;
+  if(testPos >= testOrder.length) {
+    document.getElementById('test-q').innerHTML = '🎉 Проверка завершена!';
+    document.getElementById('test-input').style.display = 'none';
+    document.querySelector('.check-btn').style.display = 'none';
+    let pct = Math.round(testCorrect / testOrder.length * 100);
+    let color = pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--accent)';
+    document.getElementById('test-result').innerHTML = '<span style="color:' + color + '">Правильно: ' + testCorrect + ' / ' + testOrder.length + ' (' + pct + '%)</span><br><button onclick="initTest()" style="margin-top:12px;padding:10px 24px;background:var(--primary);color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;">🔄 Ещё раз</button>';
+    document.getElementById('test-num').textContent = testOrder.length;
+    return;
+  }
+  let item = data[testOrder[testPos]];
+  document.getElementById('test-q').innerHTML = item.q;
+  document.getElementById('test-input').value = '';
+  document.getElementById('test-input').style.display = 'inline-block';
+  document.querySelector('.check-btn').style.display = 'inline-block';
+  document.getElementById('test-result').innerHTML = '';
+  document.getElementById('test-num').textContent = testPos + 1;
+  document.getElementById('test-correct').textContent = testCorrect;
+  document.getElementById('test-wrong').textContent = testWrong;
+  setTimeout(() => document.getElementById('test-input').focus(), 50);
+}
+
+function checkTest() {
+  let input = document.getElementById('test-input');
+  let userVal = parseInt(input.value);
+  let data = getData();
+  let item = data[testOrder[testPos]];
+  let result = document.getElementById('test-result');
+
+  if(isNaN(userVal)) {
+    result.innerHTML = '<span style="color:var(--warning)">Введи число!</span>';
+    return;
+  }
+
+  if(userVal === item.a) {
+    result.innerHTML = '<span style="color:var(--success)">✓ Правильно! ' + item.text + ' = ' + item.a.toLocaleString('ru-RU') + '</span>';
+    testCorrect++;
+  } else {
+    result.innerHTML = '<span style="color:var(--accent)">✗ Неправильно. ' + item.text + ' = ' + item.a.toLocaleString('ru-RU') + '</span>';
+    testWrong++;
+  }
+  testPos++;
+  setTimeout(showTestQuestion, 1400);
+}
+
+// ===================== FULL TABLE =====================
+function renderTable() {
+  let data = getData();
+  let tbody = document.getElementById('table-body');
+  let html = '';
+  data.forEach((item, i) => {
+    let bg = i % 2 === 0 ? '' : 'style="background:#f8f9ff"';
+    html += '<tr ' + bg + '><td>' + (i+1) + '</td><td class="expr">' + item.text + '</td><td class="val">' + item.a.toLocaleString('ru-RU') + '</td></tr>';
+  });
+  tbody.innerHTML = html;
+}
+
+// ===================== INIT =====================
+renderTable();
+initLearn();
+</script>
+
+</body>
+</html>
